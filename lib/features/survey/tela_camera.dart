@@ -8,6 +8,7 @@ import '../../core/formato.dart';
 import '../../core/codigo.dart';
 import '../../core/sons.dart';
 import '../../data/repos/patrimonios.dart';
+import 'confirmacao_leitura.dart';
 import 'estado_levantamento.dart';
 import 'linha_leitura.dart';
 import 'manter_tela_ligada.dart';
@@ -42,6 +43,8 @@ class _TelaCameraState extends ConsumerState<TelaCamera> {
   /// de bipes de "já verificado".
   final _processados = <String>{};
 
+  final _confirmacao = ConfirmacaoLeitura();
+
   final _lidos = <LeituraRegistrada>[];
   bool _ocupado = false;
 
@@ -56,7 +59,12 @@ class _TelaCameraState extends ConsumerState<TelaCamera> {
         BarcodeFormat.code39,
         BarcodeFormat.ean13,
         BarcodeFormat.ean8,
+        // No Android os três são o mesmo formato (o ITF do ML Kit, de
+        // qualquer tamanho). No iOS são três tipos do Vision, e só `itf14`
+        // não lê a plaqueta de patrimônio, que tem 6 dígitos.
         BarcodeFormat.itf14,
+        BarcodeFormat.itf2of5,
+        BarcodeFormat.itf2of5WithChecksum,
         BarcodeFormat.codabar,
         BarcodeFormat.qrCode,
       ],
@@ -99,7 +107,11 @@ class _TelaCameraState extends ConsumerState<TelaCamera> {
       if (texto == null || texto.trim().isEmpty) continue;
 
       final chave = chaveBusca(texto);
-      if (chave.isEmpty || !_processados.add(chave)) continue;
+      if (chave.isEmpty || _processados.contains(chave)) continue;
+      if (!_confirmacao.confirma(chave, codigo.format, DateTime.now())) {
+        continue;
+      }
+      _processados.add(chave);
 
       _ocupado = true;
       await _processar(texto, config);
