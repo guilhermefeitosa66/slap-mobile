@@ -59,12 +59,16 @@ class _TelaCameraState extends ConsumerState<TelaCamera> {
         BarcodeFormat.code39,
         BarcodeFormat.ean13,
         BarcodeFormat.ean8,
-        // No Android os três são o mesmo formato (o ITF do ML Kit, de
-        // qualquer tamanho). No iOS são três tipos do Vision, e só `itf14`
-        // não lê a plaqueta de patrimônio, que tem 6 dígitos.
+        // No Android os dois são o mesmo formato (o ITF do ML Kit, de
+        // qualquer tamanho). No iOS são tipos diferentes do Vision, e só
+        // `itf14` não lê a plaqueta de patrimônio, que tem 6 dígitos.
+        //
+        // `itf2of5WithChecksum` fica de fora de propósito: as plaquetas do
+        // IFPI não têm dígito verificador, e com ele ligado o iOS poderia
+        // tomar o último dígito de uma plaqueta (quando bate por acaso, uma
+        // em dez) por verificador e devolver o número sem ele.
         BarcodeFormat.itf14,
         BarcodeFormat.itf2of5,
-        BarcodeFormat.itf2of5WithChecksum,
         BarcodeFormat.codabar,
         BarcodeFormat.qrCode,
       ],
